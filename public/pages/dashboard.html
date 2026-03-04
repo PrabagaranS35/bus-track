@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Bus Tracking System Admin Dashboard — manage buses, routes, view analytics and alerts.">
+    <title>BusTrack — Admin Dashboard</title>
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="/public/css/styles.css">
+</head>
+
+<body>
+
+    <!-- ─── Navbar ─────────────────────────────────────────── -->
+    <nav class="navbar" id="main-navbar">
+        <div class="navbar-brand">
+            <div class="logo-icon">🚍</div>
+            <span>BusTrack</span>
+        </div>
+        <ul class="navbar-nav">
+            <li><a href="/" id="nav-tracker">📍 Live Tracker</a></li>
+            <li><a href="/dashboard" class="active" id="nav-dashboard">📊 Dashboard</a></li>
+        </ul>
+        <div class="navbar-status">
+            <div class="status-dot" id="status-dot"></div>
+            <span class="status-text" id="status-text">Connecting...</span>
+        </div>
+    </nav>
+
+    <!-- ─── Main Content ──────────────────────────────────── -->
+    <main class="main-content">
+        <div class="dashboard-layout">
+
+            <!-- Header -->
+            <div class="dashboard-header animate-fade-in">
+                <div>
+                    <h1>📊 Fleet Dashboard</h1>
+                    <p class="subtitle">Real-time fleet management & analytics</p>
+                </div>
+                <div style="display: flex; gap: 8px;">
+                    <button class="btn btn-secondary" id="btn-refresh-stats" onclick="refreshStats()">🔄
+                        Refresh</button>
+                    <button class="btn btn-primary" id="btn-add-bus" onclick="openAddBusModal()">➕ Add Bus</button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid" id="stats-grid">
+                <div class="stat-card purple animate-fade-in" style="animation-delay: 0.05s;">
+                    <div class="stat-icon">🚌</div>
+                    <div class="stat-value" id="stat-total-buses">0</div>
+                    <div class="stat-label">Total Buses</div>
+                </div>
+                <div class="stat-card green animate-fade-in" style="animation-delay: 0.1s;">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-value" id="stat-active-buses">0</div>
+                    <div class="stat-label">Active Now</div>
+                </div>
+                <div class="stat-card blue animate-fade-in" style="animation-delay: 0.15s;">
+                    <div class="stat-icon">🛤️</div>
+                    <div class="stat-value" id="stat-total-routes">0</div>
+                    <div class="stat-label">Routes</div>
+                </div>
+                <div class="stat-card yellow animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-value" id="stat-passengers">0</div>
+                    <div class="stat-label">Passengers</div>
+                </div>
+                <div class="stat-card orange animate-fade-in" style="animation-delay: 0.25s;">
+                    <div class="stat-icon">⚡</div>
+                    <div class="stat-value" id="stat-avg-speed">0</div>
+                    <div class="stat-label">Avg Speed (km/h)</div>
+                </div>
+                <div class="stat-card purple animate-fade-in" style="animation-delay: 0.3s;">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-value" id="stat-alerts">0</div>
+                    <div class="stat-label">Active Alerts</div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+
+                <!-- Bus Management Table -->
+                <div class="panel animate-fade-in" style="animation-delay: 0.35s;">
+                    <div class="panel-header">
+                        <h3>🚌 Fleet Management</h3>
+                        <button class="btn btn-sm btn-secondary" onclick="refreshBuses()">Refresh</button>
+                    </div>
+                    <div class="panel-body" style="padding: 0; overflow-x: auto;">
+                        <table class="buses-table" id="buses-table">
+                            <thead>
+                                <tr>
+                                    <th>Bus</th>
+                                    <th>Driver</th>
+                                    <th>Route</th>
+                                    <th>Status</th>
+                                    <th>Speed</th>
+                                    <th>Passengers</th>
+                                    <th>ETA</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="buses-table-body">
+                                <tr>
+                                    <td colspan="8">
+                                        <div class="empty-state">
+                                            <div class="empty-icon">🔄</div>
+                                            <p>Loading fleet data...</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right Column: Alerts + Routes -->
+                <div style="display: flex; flex-direction: column; gap: var(--spacing-xl);">
+
+                    <!-- Route Legend -->
+                    <div class="panel animate-fade-in" style="animation-delay: 0.4s;">
+                        <div class="panel-header">
+                            <h3>🛤️ Routes</h3>
+                        </div>
+                        <div class="panel-body">
+                            <div class="route-legend" id="route-legend">
+                                <!-- Rendered by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Alerts -->
+                    <div class="panel animate-fade-in" style="animation-delay: 0.45s; flex: 1;">
+                        <div class="panel-header">
+                            <h3>⚠️ Recent Alerts</h3>
+                            <span class="bus-status active" id="alerts-count">0 Alerts</span>
+                        </div>
+                        <div class="panel-body" id="alerts-list" style="max-height: 350px; overflow-y: auto;">
+                            <div class="empty-state">
+                                <div class="empty-icon">✅</div>
+                                <p>No alerts — everything is running smoothly!</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ─── Add Bus Modal ──────────────────────────────────── -->
+    <div class="modal-overlay" id="add-bus-modal">
+        <div class="modal">
+            <h3>➕ Add New Bus</h3>
+            <form id="add-bus-form" onsubmit="submitAddBus(event)">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="bus-id-input">Bus ID</label>
+                        <input type="text" id="bus-id-input" placeholder="e.g. BUS201" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bus-number-input">Registration Number</label>
+                        <input type="text" id="bus-number-input" placeholder="e.g. DL-01-XX-1234" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="driver-name-input">Driver Name</label>
+                        <input type="text" id="driver-name-input" placeholder="Full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="capacity-input">Capacity</label>
+                        <input type="number" id="capacity-input" placeholder="50" value="50" min="1" max="100" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="route-select">Route</label>
+                        <select id="route-select">
+                            <!-- Populated by JS -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="status-select">Status</label>
+                        <select id="status-select">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" onclick="closeAddBusModal()">Cancel</button>
+                    <button class="btn btn-primary" type="submit" id="btn-submit-bus">Add Bus</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Edit Bus Modal ─────────────────────────────────── -->
+    <div class="modal-overlay" id="edit-bus-modal">
+        <div class="modal">
+            <h3>✏️ Edit Bus</h3>
+            <form id="edit-bus-form" onsubmit="submitEditBus(event)">
+                <input type="hidden" id="edit-bus-id-hidden">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-bus-number-input">Registration Number</label>
+                        <input type="text" id="edit-bus-number-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-driver-name-input">Driver Name</label>
+                        <input type="text" id="edit-driver-name-input" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="edit-route-select">Route</label>
+                        <select id="edit-route-select"></select>
+                    </div>
+                    <div class="form-group">
+                        <label for="edit-status-select">Status</label>
+                        <select id="edit-status-select">
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-capacity-input">Capacity</label>
+                    <input type="number" id="edit-capacity-input" min="1" max="100">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-secondary" type="button" onclick="closeEditBusModal()">Cancel</button>
+                    <button class="btn btn-primary" type="submit" id="btn-submit-edit">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ─── Connection Indicator ──────────────────────────── -->
+    <div class="connection-indicator connected" id="connection-indicator">
+        <div class="status-dot"></div>
+        <span>Live</span>
+    </div>
+
+    <!-- ─── Scripts ────────────────────────────────────────── -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+    <script src="/public/js/dashboard.js"></script>
+
+</body>
+
+</html>

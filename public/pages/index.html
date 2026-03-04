@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Real-time bus tracking system — track buses live on the map with ETA, route info, and more.">
+    <title>BusTrack — Real-Time Bus Tracking</title>
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="/public/css/styles.css">
+</head>
+<body>
+
+<!-- ─── Navbar ─────────────────────────────────────────── -->
+<nav class="navbar" id="main-navbar">
+    <div class="navbar-brand">
+        <div class="logo-icon">🚍</div>
+        <span>BusTrack</span>
+    </div>
+    <ul class="navbar-nav">
+        <li><a href="/" class="active" id="nav-tracker">📍 Live Tracker</a></li>
+        <li><a href="/dashboard" id="nav-dashboard">📊 Dashboard</a></li>
+    </ul>
+    <div class="navbar-status">
+        <div class="status-dot" id="status-dot"></div>
+        <span class="status-text" id="status-text">Connecting...</span>
+    </div>
+</nav>
+
+<!-- ─── Main Content ──────────────────────────────────── -->
+<main class="main-content">
+    <div class="tracker-layout">
+
+        <!-- ─── Sidebar: Bus List ─────────────────────── -->
+        <aside class="tracker-sidebar" id="tracker-sidebar">
+            <div class="sidebar-header">
+                <h2>🚌 Active Buses</h2>
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="bus-search" placeholder="Search buses, routes, drivers...">
+                </div>
+                <div class="filter-tabs">
+                    <button class="filter-tab active" data-filter="all" id="filter-all">All</button>
+                    <button class="filter-tab" data-filter="active" id="filter-active">Active</button>
+                    <button class="filter-tab" data-filter="inactive" id="filter-inactive">Inactive</button>
+                </div>
+            </div>
+            <div class="bus-list" id="bus-list">
+                <!-- Bus cards rendered by JS -->
+                <div class="empty-state">
+                    <div class="empty-icon">🔄</div>
+                    <p>Loading buses...</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ─── Map ───────────────────────────────────── -->
+        <div class="map-container">
+            <div id="map"></div>
+
+            <!-- Map overlay stats -->
+            <div class="map-overlay" id="map-overlay">
+                <div class="map-stat-card animate-fade-in">
+                    <div class="stat-value" id="overlay-active">0</div>
+                    <div class="stat-label">Active Buses</div>
+                </div>
+                <div class="map-stat-card animate-fade-in" style="animation-delay: 0.1s;">
+                    <div class="stat-value" id="overlay-passengers">0</div>
+                    <div class="stat-label">Passengers</div>
+                </div>
+                <div class="map-stat-card animate-fade-in" style="animation-delay: 0.2s;">
+                    <div class="stat-value" id="overlay-speed">0</div>
+                    <div class="stat-label">Avg Speed (km/h)</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</main>
+
+<!-- ─── Connection Status ─────────────────────────────── -->
+<div class="connection-indicator connected" id="connection-indicator">
+    <div class="status-dot"></div>
+    <span>Live</span>
+</div>
+
+<!-- ─── Scripts ────────────────────────────────────────── -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="/public/js/tracker.js"></script>
+
+</body>
+</html>
